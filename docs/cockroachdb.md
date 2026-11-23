@@ -1,184 +1,157 @@
-# CockroachDB — Two-Node Deployment
+# CockroachDB — 3-Node Cluster Across Two Ryzen Servers
 
 **Project:** Pace University CS371
 **Contributors:** Bayron Arevalo Loja (Ryzen-0) and Justin O'Brien (Twix)
-**Last verified:** November 18–19, 2026
-**Status:** Functional SQL cluster; data replication incomplete
+**Last verified:** November 23, 2026
+**Status:** Operational; replication and SQL read/write verified
 
-## Goal
+## Overview
 
-Deploy CockroachDB across two Ryzen servers connected through the Nebula VPN.
+We deployed a **3-node CockroachDB v25.4.4 cluster** across two physical Ryzen servers connected through the Nebula VPN. Docker Swarm manages container placement and networking; HAProxy exposes the SQL endpoint.
 
-The objective is to establish a distributed SQL environment, verify connectivity and SQL functionality from both machines, and evaluate data replication.
+These are three different counts:
+
+- **Physical servers:** 2 — Ryzen-0 and Twix.
+- **Docker Swarm hosts:** 2 — one manager and one worker.
+- **Active CockroachDB nodes:** 3 — database IDs **1, 2, and 4**.
+
+CockroachDB node ID 3 was decommissioned during migration. Database node IDs do not have to be consecutive.
+
+## Architecture
+
+| Physical server | Hostname | Nebula IP | Swarm role | Active CockroachDB IDs |
+|---|---|---|---|---|
+| Ryzen-0 (Bayron) | `cs371-bc9b0c` | `10.80.0.10` | Manager | 1, 2 |
+| Twix (Justin) | `cs371-bc9a92` | `10.80.0.11` | Worker | 4 |
+
+### CockroachDB services
+
+| Swarm service | CockroachDB ID | Physical server | Verified replicas |
+|---|---|---|---|
+| `ryzen_roach-ryzen-0` | 1 | Ryzen-0 | 1/1 |
+| `ryzen_roach-ryzen-1` | 2 | Ryzen-0 | 1/1 |
+| `ryzen_roach-twix` | 4 | Twix | 1/1 |
+
+The separate `crdbswarm_*` services shown by `docker service ls` belong to a different deployment and are **not** counted as part of this three-node cluster.
 
 ## Prerequisites
 
-- Two Linux servers with Docker installed
-- Nebula VPN connectivity
-- CockroachDB v25.4.4
-- TLS certificates for secure communication
-- Persistent Docker storage volumes
-- SSH access to both machines
+- Two Linux Ryzen servers with Docker Engine and Docker Swarm.
+- Nebula VPN connectivity between `10.80.0.10` and `10.80.0.11`.
+- CockroachDB v25.4.4 image available on both hosts.
+- Cluster-CA-signed TLS node certificates and administrative root client certificates.
+- Persistent storage on each host.
 
-### Server Configuration
+**Security:** Never commit `node.key`, `client.root.key`, or any other private key to GitHub.
 
-| Server | Hostname | Nebula IP | Node ID |
-|---|---|---|---|
-| Ryzen-0 | cs371-bc9b0c | 10.80.0.10 | 1 |
-| Twix | cs371-bc9a92 | 10.80.0.11 | 2 |
+## Docker Swarm infrastructure (separate from database membership)
 
-## Design Decisions
+Docker Swarm is the **orchestration layer**, not the CockroachDB database itself. Ryzen-0 is the manager; Twix is a worker. The `ryzen` stack uses the `ryzen_default` overlay network and Docker service discovery, including names such as `tasks.roach-ryzen-0` and `tasks.roach-twix`.
 
-We deployed CockroachDB using standalone Docker containers with host networking.
+The `ryzen_haproxy` service was verified as `1/1` and publishes:
 
-Each server has its own persistent Docker volume named `cockroach-data`, mounted inside the container at `/cockroach/cockroach-data`.
+- **SQL:** Ryzen-0 port `16258`, mapped to HAProxy target port `26257`.
+- **Admin endpoint:** Ryzen-0 port `18081`, mapped to target port `8080`.
 
-TLS certificates are mounted at `/cockroach/certs`.
+CockroachDB containers use SQL port `26257` and inter-node RPC port `26258`. TLS certificates are supplied through Docker Swarm secrets, and stores use persistent host bind mounts. Twix's store is `/var/lib/ryzen-crdb/twix`.
 
-The deployment uses CockroachDB's default three-replica target. Our current two-node environment does not satisfy this requirement.
+The `ryzen_default` overlay network is **not manually attachable**. A standalone `docker run --network ryzen_default` fails; administrative troubleshooting can instead use a temporary container sharing an existing CockroachDB container's network namespace.
 
-## Installation and Configuration
+## Migration: rolling replacement of database Node 3
 
-CockroachDB runs in a Docker container named `cockroachdb` on each server.
+The original Swarm-managed `ryzen_*` cluster ran three CockroachDB nodes (IDs 1, 2, and 3) **all on Ryzen-0**. We moved to a cross-server deployment without rebuilding the database:
 
-### Certificate Locations
+1. Prepared Twix's persistent store, compatible CockroachDB image, cluster-signed TLS certificate, and Swarm connectivity.
+2. Created the `ryzen_roach-twix` service pinned to Twix. CockroachDB assigned **database node ID 4**.
+3. Verified all four database nodes were live and Node 4 had received replicas; no ranges were reported unavailable or under-replicated.
+4. Checked readiness to decommission Node 3 using `cockroach node decommission 3 --dry-run --checks=enabled`. Result: **ready**, **0 blocking ranges**, initially **41 replicas**.
+5. Ran the controlled decommission with authenticated root client credentials:
 
-**Ryzen-0:**
+   ```bash
+   cockroach node decommission 3 --checks=enabled --wait=all
+   ```
 
-`/home/milkalmond/cockroach-cluster/ryzen0-certs`
+   The command moved Node 3's replicas away and reported:
 
-**Twix:**
+   ```text
+   node is draining... remaining: 0 (complete)
+   node n3 drained successfully
+   No more data reported on target nodes.
+   ```
 
-`/home/twix/cockroach-cluster/certs`
+6. Verified Node 3 had `membership=decommissioned` and `gossiped_replicas=0`, while the other three nodes remained healthy.
+7. Removed only the old Swarm service:
 
-Both directories are mounted inside their respective containers at `/cockroach/certs`.
+   ```bash
+   sudo docker service rm ryzen_roach-ryzen-2
+   ```
 
-Required certificates include:
+The old Node 3 bind-mounted store at `/var/lib/ryzen-crdb/node2` was **not deleted**. This procedure was a **rolling node replacement**, not a transfer of Node 3's on-disk identity to Twix.
 
-- `ca.crt`
-- `node.crt`
-- `node.key`
-- `client.root.crt`
-- `client.root.key`
+## Verification — November 23, 2026
 
-The root client certificate and key are required for certificate-based administrative SQL access. Private keys must be protected and never committed to GitHub.
+### Cluster membership and replica health
 
-## Verification
+After decommissioning, `cockroach node status --ranges --decommission` showed:
 
-### 1. Verify Cluster Membership
+| Database ID | Physical server | Live | Membership | Ranges | Unavailable | Under-replicated |
+|---|---|---|---|---:|---:|---:|
+| 1 | Ryzen-0 | Yes | active | 56 | 0 | 0 |
+| 2 | Ryzen-0 | Yes | active | 56 | 0 | 0 |
+| 3 | Ryzen-0 | No | decommissioned | — (0 replicas) | — | — |
+| 4 | Twix | Yes | active | 56 | 0 | 0 |
 
-On Ryzen-0:
+Each active node reported **56 ranges** with **zero unavailable and zero under-replicated ranges** at verification time.
 
-```bash
-docker exec cockroachdb \
-  ./cockroach node status \
-  --certs-dir=/cockroach/certs \
-  --host=10.80.0.10:26257
+### SQL connectivity through HAProxy
+
+The SQL client connected to `localhost:16258` on Ryzen-0 and executed:
+
+```sql
+SELECT now(), count(*) AS active_nodes
+FROM crdb_internal.gossip_nodes
+WHERE is_live = true;
 ```
 
-On Twix:
+**Result:** `active_nodes = 3` at approximately **21:49 UTC**.
 
-```bash
-docker exec cockroachdb \
-  ./cockroach node status \
+### SQL read/write verification
 
- --certs-dir=/cockroach/certs \
-  --host=10.80.0.11:26257
+A dedicated test database was used without changing existing application tables:
 
-Result: Both nodes reported is_available=true and is_live=true.
+```sql
+CREATE DATABASE IF NOT EXISTS cs371_test;
+CREATE TABLE IF NOT EXISTS cs371_test.replication_check (
+  id INT PRIMARY KEY,
+  message STRING,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+UPSERT INTO cs371_test.replication_check (id, message)
+VALUES (1, 'CockroachDB Ryzen-0 and Twix test successful');
+SELECT * FROM cs371_test.replication_check;
+```
 
-## 2. Verify SQL Connectivity
+The commands returned `CREATE DATABASE`, `CREATE TABLE`, and `INSERT 0 1`. The final `SELECT` returned the inserted row, timestamped **2026-11-23 21:50:15 UTC**. The test database remains in place.
 
-On Twix:
+These results verify SQL connectivity, basic reads/writes, and healthy reported replica distribution. They are **not** a physical-server failover test.
 
-docker exec cockroachdb \
-  ./cockroach sql \
-  --certs-dir=/cockroach/certs \
-  --host=10.80.0.11:26257 \
-  -e "SHOW DATABASES;"
+## Troubleshooting and operational notes
 
-Result: The following databases were visible:
+- **Root client certificate required:** Administrative commands need `ca.crt`, `client.root.crt`, and `client.root.key`. A node certificate alone produced `problem with client cert for user root: not found`.
+- **SQL versus RPC ports:** For the successful final administrative status check, the CLI connected directly to `tasks.roach-ryzen-0:26257` from Node 0's network namespace. Some earlier attempts through other ports failed TLS negotiation.
+- **Overlay attachment:** The `ryzen_default` network rejected manually attached standalone containers because it is non-attachable.
+- **Initialization service:** `ryzen_roachinit` appeared as `0/1` after cluster initialization; it is not an additional running database node.
 
-Database           Owner
+## Earlier standalone-container experiment (historical)
 
-cs371_test         root
+An earlier **separate** experiment used standalone Docker containers on Ryzen-0 and Twix. SQL connectivity worked, but replication was incomplete: a check reported **55 ranges on Ryzen-0 and none on Twix**. That result applies only to the earlier experiment, **not** to the later verified `ryzen_*` three-node Swarm-managed deployment.
 
-defaultdb          root
+## Limitations and next steps
 
-postgres           root
+Although replicas are distributed across both physical servers, **two of the three active CockroachDB nodes run on Ryzen-0**. Losing Ryzen-0 can remove the majority required for quorum, so this configuration **does not guarantee database availability after a Ryzen-0 host failure**.
 
-system             node
+A production-oriented design should evaluate a third independent physical failure domain, appropriate locality/replication placement, and controlled host-failure testing. No such failover test was performed during this verification.
 
-This confirms that Twix can execute SQL queries against the CockroachDB cluster.
+## Conclusion
 
-## 3. Verify Replica Distribution
-
-Run:
-
-docker exec cockroachdb \
-  ./cockroach sql \
-  --certs-dir=/cockroach/certs \
-  --host=10.80.0.11:26257 \
-  -e "SELECT node_id, store_id,
-      metrics->>'replicas' AS replicas,
-      metrics->>'ranges.underreplicated' AS underreplicated
-      FROM crdb_internal.kv_store_status;"
-
-Observed results:
-
-Node      Store     Replicas    Under-replicated
-
-Ryzen-0 (1)  1         55              55
-
-Twix (2)     2         0                0
-
-All 55 ranges were located on Ryzen-0, with no replicas on Twix.
-
-Important: Although both servers are operational and SQL connectivity works, this deployment does not currently provide data redundancy or high availability.
-
-Troubleshooting
-
-Missing Root Client Certificate on Twix
-
-Initially, CockroachDB administrative commands on Twix prompted for a root password and failed with:
-
-SQLSTATE: 28P01
-
-Inspection showed that Twix was missing client.root.crt and client.root.key.
-
-We securely transferred the root client certificate and key from Ryzen-0 to Twix and restricted private-key permissions to 600.
-
-Afterward, the cockroach node status and SHOW DATABASES commands worked without password prompts.
-
-Data Replication Not Working
-
-CockroachDB logs reported:
-
-avoid up-replicating to fragile quorum
-likely not enough nodes in cluster
-
-The cluster currently has two nodes, while the default configuration targets three replicas.
-
-Replica checks confirmed that all 55 ranges remained on Ryzen-0.
-
-We have not changed the replication factor or removed any existing data.
-
-Next Steps
-
-Coordinate with Alex to obtain approval for a third independent server.
-
-Review the cockroachdb-sandbox reference deployment for Docker Swarm and HAProxy.
-
-Plan a three-node CockroachDB deployment with persistent storage and TLS.
-
-Verify that replicas are distributed across nodes.
-
-Perform controlled failover testing after replication is healthy.
-
-Conclusion
-
-We successfully deployed and verified a two-node CockroachDB cluster across Ryzen-0 and Twix.
-
-Both machines can access the same SQL cluster using TLS authentication.
-
-However, the current deployment is suitable for development and SQL connectivity testing only. Data replication and high availability remain incomplete.
+As of November 23, 2026, the `ryzen_*` deployment has a **3-node CockroachDB cluster across two physical Ryzen servers**, with healthy reported replication and successful SQL read/write tests through HAProxy. Docker Swarm is the orchestration layer; its host count is distinct from CockroachDB's database node count.
