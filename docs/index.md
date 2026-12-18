@@ -30,9 +30,9 @@ We started with two requirements:
 
 ### Why Organizations Build Private Data Centers (Outside AWS, Azure, GCP)
 
-Industry analyses and enterprise surveys identify five primary drivers for building private data centers or moving workloads off public hyperscalers (known as cloud repatriation): https://www.hpe.com/us/en/what-is/cloud-repatriation.html
+Industry analyses and enterprise surveys identify five primary drivers for building private data centers or moving workloads off public hyperscalers (known as cloud repatriation): [Cloud repatriation](https://www.hpe.com/us/en/what-is/cloud-repatriation.html)
 
-- Cost Predictability and Optimization: Public cloud pricing often becomes expensive at scale for steady-state, predictable workloads. Organizations cite unpredictable billing, high data egress/transfer fees (which can account for 15–20% of cloud bills), and high GPU/compute costs for AI and data-intensive workloads. In Flexera’s 2026 State of the Cloud survey, 85% of respondents named managing cloud spend a top challenge, with estimated wasted cloud spend at 29%. https://cloudian.com/press/cloud-data-repatriation-survey/
+- Cost Predictability and Optimization: Public cloud pricing often becomes expensive at scale for steady-state, predictable workloads. Organizations cite unpredictable billing, high data egress/transfer fees (which can account for 15–20% of cloud bills), and high GPU/compute costs for AI and data-intensive workloads. In Flexera’s 2026 State of the Cloud survey, 85% of respondents named managing cloud spend a top challenge, with estimated wasted cloud spend at 29%. [Nine in Ten Enterprises Plan Cloud Data Repatriation amid Rising Cloud Costs and Data Sovereignty Mandates](https://cloudian.com/press/cloud-data-repatriation-survey/)
 
 - Security and Control: Running private hardware allows direct oversight of physical security, network topology, and bespoke security architectures (such as air-gapped systems) without relying on shared multi-tenant infrastructure. In Broadcom's Private Cloud Outlook 2026 survey (n=1,800) and a Foundry survey, security concerns ranked as the #1 driver for moving workloads out of public cloud (cited by 51% and 60% of respondents, respectively). https://www.broadcom.com/company/news/articles/cloud/as-ai-workloads-grow-83-of-enterprises-look-to-private-cloud-repatriation
 
