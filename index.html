@@ -64,7 +64,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#welcome-to-mkdocs" class="md-skip">
+        <a href="#cs-371-operating-sysarchitecture" class="md-skip">
           Skip to content
         </a>
       
@@ -256,10 +256,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
+  <a href="#introduction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Commands
+        Introduction
       
     </span>
   </a>
@@ -267,13 +267,63 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#project-layout" class="md-nav__link">
+  <a href="#objective" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Project layout
+        Objective
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stack-research" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stack research
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#research" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Research
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Research">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-organizations-build-private-data-centers-outside-aws-azure-gcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Organizations Build Private Data Centers (Outside AWS, Azure, GCP)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#are-small-private-clouds-becoming-a-trend-lately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Are Small / Private Clouds Becoming a Trend Lately?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -400,14 +450,14 @@
   
   
     <li class="md-nav__item">
-      <a href="cockroachdb/" class="md-nav__link">
+      <a href="storage/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    CockroachDB
+    Storage
   
 
     
@@ -427,14 +477,14 @@
   
   
     <li class="md-nav__item">
-      <a href="storage/" class="md-nav__link">
+      <a href="cockroachdb/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Storage
+    CockroachDB
   
 
     
@@ -474,10 +524,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
+  <a href="#introduction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Commands
+        Introduction
       
     </span>
   </a>
@@ -485,13 +535,63 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#project-layout" class="md-nav__link">
+  <a href="#objective" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Project layout
+        Objective
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stack-research" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stack research
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#research" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Research
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Research">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-organizations-build-private-data-centers-outside-aws-azure-gcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Organizations Build Private Data Centers (Outside AWS, Azure, GCP)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#are-small-private-clouds-becoming-a-trend-lately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Are Small / Private Clouds Becoming a Trend Lately?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -512,21 +612,70 @@
 
 
 
-<h1 id="welcome-to-mkdocs">Welcome to MkDocs</h1>
-<p>For full documentation visit <a href="https://www.mkdocs.org">mkdocs.org</a>.</p>
-<h2 id="commands">Commands</h2>
+<h1 id="cs-371-operating-sysarchitecture">CS 371: Operating Sys/Architecture</h1>
+<blockquote>
+<p>[!TIP]
+Brief description of this course and how this project fits in.</p>
+</blockquote>
+<h2 id="introduction">Introduction</h2>
+<blockquote>
+<p>[!TIP]
+Why this matters (tschmidt, aseriy)</p>
+</blockquote>
+<h2 id="objective">Objective</h2>
+<p>Design and develop a self-hosted private cloud infrastructure using commodity hardware, capable of supporting distributed computing, containerized applications, and shared data services across multiple networked nodes. The objective is to create an integrated, secure, and resilient computing environment through automated provisioning, distributed workload management, and replicated storage and database services.</p>
+<h2 id="stack-research">Stack research</h2>
+<p>We started with two requirements:</p>
+<ol>
+<li>Utilize six Lenovo ThinkCentre M715q boxes (NEED TO verify and provide a URL)</li>
+<li>Deploy CockroachDB, a distributed SQL database, and make it available to host univerisity applications. https://www.cockroachlabs.com/product/enterprise/</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Diagram</p>
+</blockquote>
+<h2 id="research">Research</h2>
+<h3 id="why-organizations-build-private-data-centers-outside-aws-azure-gcp">Why Organizations Build Private Data Centers (Outside AWS, Azure, GCP)</h3>
+<p>Industry analyses and enterprise surveys identify five primary drivers for building private data centers or moving workloads off public hyperscalers (known as cloud repatriation): https://www.hpe.com/us/en/what-is/cloud-repatriation.html</p>
 <ul>
-<li><code>mkdocs new [dir-name]</code> - Create a new project.</li>
-<li><code>mkdocs serve</code> - Start the live-reloading docs server.</li>
-<li><code>mkdocs build</code> - Build the documentation site.</li>
-<li><code>mkdocs -h</code> - Print help message and exit.</li>
+<li>
+<p>Cost Predictability and Optimization: Public cloud pricing often becomes expensive at scale for steady-state, predictable workloads. Organizations cite unpredictable billing, high data egress/transfer fees (which can account for 15–20% of cloud bills), and high GPU/compute costs for AI and data-intensive workloads. In Flexera’s 2026 State of the Cloud survey, 85% of respondents named managing cloud spend a top challenge, with estimated wasted cloud spend at 29%. https://cloudian.com/press/cloud-data-repatriation-survey/</p>
+</li>
+<li>
+<p>Security and Control: Running private hardware allows direct oversight of physical security, network topology, and bespoke security architectures (such as air-gapped systems) without relying on shared multi-tenant infrastructure. In Broadcom's Private Cloud Outlook 2026 survey (n=1,800) and a Foundry survey, security concerns ranked as the #1 driver for moving workloads out of public cloud (cited by 51% and 60% of respondents, respectively). https://www.broadcom.com/company/news/articles/cloud/as-ai-workloads-grow-83-of-enterprises-look-to-private-cloud-repatriation</p>
+</li>
+<li>
+<p>Data Sovereignty and Regulatory Compliance: Industries such as finance, healthcare, and defense face strict data residency laws (e.g., GDPR, HIPAA, DORA, NIS2). Keeping data on-premises or in sovereign private clouds guarantees physical jurisdiction and prevents cross-border data exposure. https://zpesystems.com/cloud-repatriation-why-companies-are-moving-back-to-on-prem/</p>
+</li>
+<li>
+<p>Performance and Low Latency: Workloads requiring consistent high I/O (such as high-frequency transactional databases), real-time processing, edge computing, and AI inference often perform better on dedicated local hardware where network distance and shared-resource contention are eliminated. https://tdwi.org/articles/2024/01/18/dwt-all-why-enterprises-are-repatriating-data-from-the-cloud.aspx</p>
+</li>
+<li>
+<p>Avoiding Vendor Lock-In: Relying on proprietary hyperscaler APIs and managed services makes migration costly and exposes businesses to unilateral vendor pricing changes or service outages. https://www.techtarget.com/news/5-cloud-trends-to-watch-for-in-2026/857332/</p>
+</li>
 </ul>
-<h2 id="project-layout">Project layout</h2>
-<pre><code>mkdocs.yml    # The configuration file.
-docs/
-    index.md  # The documentation homepage.
-    ...       # Other markdown pages, images and other files.
-</code></pre>
+<h3 id="are-small-private-clouds-becoming-a-trend-lately">Are Small / Private Clouds Becoming a Trend Lately?</h3>
+<p>Yes—specifically as selective, hybrid, and edge deployments rather than a total abandonment of public cloud. https://www.27virtual.com/private-cloud-repatriation/</p>
+<p>Recent 2025–2026 industry data shows measurable momentum toward private and smaller on-premises/edge clouds, though with important caveats regarding scale: https://www.cio.com/article/4245967/cloud-repatriation-on-the-rise-but-tricky-questions-remain.html</p>
+<ul>
+<li>
+<p>Selective Workload Repatriation (Hybrid Dominance): Most organizations are not shutting down public cloud accounts entirely. According to IDC data, only 8% to 9% of companies plan full repatriation, and Flexera's 2026 research reports that 73% of organizations run hybrid environments (combining public and private clouds). Instead, companies selectively move specific steady-state workloads—like databases, backups, and AI inference—back to private infrastructure.</p>
+</li>
+<li>
+<p>Survey Adoption Figures:</p>
+<ol>
+<li>In Broadcom's 2026 survey of 1,800 large enterprises (1,000+ employees), 50% reported having already repatriated workloads to private environments (up from 35% in 2025), and 83% were considering it (up from 69% in 2025). (Note: Broadcom owns VMware and sells private cloud software.)</li>
+<li>A Foundry survey reported that organizations moved an average of 22% of their workloads back from public cloud and planned to move another 24% within 12 months.</li>
+</ol>
+</li>
+<li>
+<p>AI and Open-Source Catalysts: Two specific technical shifts are accelerating smaller, self-hosted private cloud setups:</p>
+<ol>
+<li>Local AI Inference: Organizations increasingly use public clouds for initial AI experimentation, then move steady-state production inference and retrieval (RAG/vector databases) onto private hardware to control costs and keep proprietary data in-house.</li>
+<li>Open-Source Infrastructure Shifts: Following Broadcom's acquisition of VMware and subsequent licensing changes, industry analysts note a surge in organizations evaluating and adopting lightweight, open-source private cloud stacks (such as KVM, CloudStack, OpenStack, and Kubernetes-based platforms). https://www.rackspace.com/en-gb/blogs/seven-trends-shaping-private-cloud-ai-in-2026/</li>
+</ol>
+</li>
+</ul>
 
 
 
